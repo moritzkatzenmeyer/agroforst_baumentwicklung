@@ -58,8 +58,8 @@ export function showHelp(topic) {
             <img src="images/trieb.jpg" alt="Trieb-Erklärung">
             <p><strong>Sonderfälle:</strong></p>
             <ul>
-                <li><strong>Keine einjährigen Triebe vorhanden:</strong> -1 eintragen</li>
-                <li><strong>Bei toten Bäumen:</strong> 0 eintragen</li>
+                <li><strong>Nicht messbar (z.B. Baum tot, fehlt oder Haupttrieb abgebrochen):</strong> -1 eintragen</li>
+                <li><strong>Baum lebt, hat aber keine Triebe gebildet:</strong> 0 eintragen</li>
             </ul>
         `,
         

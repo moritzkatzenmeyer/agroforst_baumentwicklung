@@ -1,5 +1,5 @@
-const APP_VERSION = 'v10';
-const APP_DATE = '06.06.2026';
+const APP_VERSION = 'v11';
+const APP_DATE = '24.12.2026';
 const CACHE_NAME = `baumentwicklung-${APP_VERSION}`;
 const urlsToCache = [
     './',
