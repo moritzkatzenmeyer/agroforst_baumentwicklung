@@ -2,7 +2,7 @@
 import { loadTreesFromStorage, updateSavedCount } from './storage.js';
 import { updateOnlineStatus, handleBaumIdInput } from './helpers.js';
 import { showWelcomeScreen, showFormScreen, showDataScreen, updateButtonLabels, backFromDataScreen } from './navigation.js';
-import { saveTree, resetForm, clearAllData } from './form.js';
+import { saveTree, resetForm, clearAllData, updateRequiredFields } from './form.js';
 import { getGPSLocation, requestLocationPermission } from './gps.js';
 import { exportToCSV, handleCSVImport } from './csv.js';
 import './help.js'; // Lädt Help-System
@@ -52,6 +52,8 @@ function setupEventListeners() {
         });
         baumIdInput.addEventListener('blur', handleBaumIdInput);
     }
+    
+    document.getElementById('allgemeiner_zustand').addEventListener('change', updateRequiredFields);
     
     // Gegenseitiges Ausschluss-Verhalten für Umfang/Durchmesser
     umfangInput.addEventListener('input', () => {

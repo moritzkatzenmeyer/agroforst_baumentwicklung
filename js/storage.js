@@ -1,5 +1,6 @@
 // Storage Operations
 import { trees, setTrees } from './state.js';
+import { migrateTree } from './migration.js';
 
 export function saveTreesToStorage() {
     try {
@@ -16,7 +17,7 @@ export function saveTreesToStorage() {
 export function loadTreesFromStorage() {
     const stored = localStorage.getItem('baumentwicklung_trees');
     if (stored) {
-        setTrees(JSON.parse(stored));
+        setTrees(JSON.parse(stored).map(migrateTree));
     }
 }
 

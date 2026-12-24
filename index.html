@@ -130,11 +130,20 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="nachpflanzung">Nachpflanzung</label>
-                    <select id="nachpflanzung" name="nachpflanzung">
-                        <option value="nein">Nein</option>
-                        <option value="ja">Ja</option>
+                    <label for="allgemeiner_zustand">
+                        Allgemeiner Zustand
+                        <button type="button" class="help-btn" onclick="showHelp('allgemeinerZustand')">?</button>
+                    </label>
+                    <select id="allgemeiner_zustand" name="allgemeiner_zustand">
+                        <option value="">Bitte wählen...</option>
+                        <option value="tot">tot</option>
+                        <option value="fehlt">fehlt</option>
+                        <option value="Nachpflanzung">Nachpflanzung</option>
+                        <option value="geschnitten">geschnitten</option>
+                        <option value="Haupttrieb abgebrochen/ tot">Haupttrieb abgebrochen/ tot</option>
+                        <option value="Baum geerntet">Baum geerntet</option>
                     </select>
+                    <small>Frei lassen, wenn keine der Optionen zutrifft</small>
                 </div>
 
                 <div class="form-group">
@@ -168,7 +177,7 @@
                 </h2>
                 
                 <div class="form-group">
-                    <label for="hoehe">Höhe in cm *</label>
+                    <label for="hoehe">Höhe in cm <span class="required-mark">*</span></label>
                     <input type="number" id="hoehe" name="hoehe" min="0" max="10000" required inputmode="numeric" autocomplete="off">
                     <small>Messung mit Zollstock, Teleskopstab oder Försterdreieck</small>
                 </div>
@@ -211,7 +220,7 @@
                 <div class="form-group">
                     <label for="trieblaenge">Durchschnittliche Länge der einjährigen Triebe in cm *</label>
                     <input type="number" id="trieblaenge" name="trieblaenge" min="-1" max="500" required inputmode="numeric" autocomplete="off">
-                    <small>Trieblänge nicht messbar (z.B. Baum tot, fehlt oder Haupttrieb abgebrochen): -1 eintragen. Baum lebt, hat aber keine Triebe gebildet: 0 eintragen</small>
+                    <small>Falls die Trieblänge wegen einem der unter „Allgemeiner Zustand“ genannten Gründe nicht messbar ist, tragt eine -1 ein. Falls der Baum lebt, aber keine Triebe gebildet hat, tragt eine 0 ein.</small>
                 </div>
 
                 <div class="form-group">
@@ -226,7 +235,7 @@
                 
                 <div class="form-group">
                     <label for="neigung">
-                        Neigung *
+                        Neigung <span class="required-mark">*</span>
                         <button type="button" class="help-btn" onclick="showHelp('neigung')">?</button>
                     </label>
                     <select id="neigung" name="neigung" required>
@@ -240,7 +249,7 @@
                 <div class="form-group">
                     <label for="astungshoehe">Ästungshöhe in cm</label>
                     <input type="number" id="astungshoehe" name="astungshoehe" min="100" max="10000" inputmode="numeric" autocomplete="off">
-                    <small>Mindesthöhe 100 cm, nur eintragen wenn klar erkennbar</small>
+                    <small>Mindesthöhe 100 cm und nur eintragen, wenn Ästung klar erkennbar ist</small>
                 </div>
 
                 <div class="form-group">
@@ -249,8 +258,22 @@
                 </div>
 
                 <div class="form-group">
+                    <label>Wuchsform</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="wuchsform" value="gerade"> gerade</label>
+                        <label><input type="checkbox" name="wuchsform" value="Bogen im Stammverlauf"> Bogen im Stammverlauf</label>
+                        <label><input type="checkbox" name="wuchsform" value="Mehrstämmigkeit"> Mehrstämmigkeit</label>
+                        <label><input type="checkbox" name="wuchsform" value="Schlängelwuchs"> Schlängelwuchs</label>
+                        <label><input type="checkbox" name="wuchsform" value="Spitze abgeknickt"> Spitze abgeknickt</label>
+                        <label><input type="checkbox" name="wuchsform" value="Drehung"> Drehung</label>
+                        <label><input type="checkbox" name="wuchsform" value="weitere"> weitere</label>
+                    </div>
+                    <input type="text" id="wuchsform_weitere" name="wuchsform_weitere" placeholder="Beschreibung bei 'weitere'" class="mt-1" autocomplete="off">
+                </div>
+
+                <div class="form-group">
                     <label for="ergaenzungen_statik">Ergänzungen/Problembeschreibungen</label>
-                    <textarea id="ergaenzungen_statik" name="ergaenzungen_statik" rows="3" placeholder="z.B. Schlängelwuchs, Drehung, Bogen im Stammverlauf"></textarea>
+                    <textarea id="ergaenzungen_statik" name="ergaenzungen_statik" rows="3"></textarea>
                 </div>
             </section>
 
@@ -293,13 +316,14 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Wie ist der Baum angebunden?</label>
-                    <div class="checkbox-group">
-                        <label><input type="checkbox" name="anbindung" value="nicht angebunden"> nicht angebunden</label>
-                        <label><input type="checkbox" name="anbindung" value="angebunden, aber einschnürend"> angebunden, aber einschnürend</label>
-                        <label><input type="checkbox" name="anbindung" value="angebunden, aber zu beweglich"> angebunden, aber zu beweglich</label>
-                        <label><input type="checkbox" name="anbindung" value="gut angebunden"> gut angebunden</label>
-                    </div>
+                    <label for="anbindung">Wie ist der Baum angebunden?</label>
+                    <select id="anbindung" name="anbindung">
+                        <option value="">Bitte wählen...</option>
+                        <option value="nicht angebunden">nicht angebunden</option>
+                        <option value="angebunden, aber einschnürend">angebunden, aber einschnürend</option>
+                        <option value="angebunden, aber zu beweglich">angebunden, aber zu beweglich</option>
+                        <option value="gut angebunden">gut angebunden</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -361,27 +385,35 @@
                 <div class="form-group">
                     <label>Erfassung weiterer Schäden und Krankheiten</label>
                     <div class="checkbox-group">
-                        <label><input type="checkbox" name="schaeden" value="verbissen"> verbissen (abgeschabte Rinde)</label>
+                        <label><input type="checkbox" name="schaeden" value="verbissen"> verbissen (abgefressene Knospen, Blätter, Zweige, Rinde)</label>
                         <label><input type="checkbox" name="schaeden" value="verfegt"> verfegt (länglich abgeschabte Rinde)</label>
                         <label><input type="checkbox" name="schaeden" value="Rindenschaden durch Pfosten/ Verbissschutz"> Rindenschaden durch Pfosten/ Verbissschutz</label>
                         <label><input type="checkbox" name="schaeden" value="Rindennekrose"> Rindennekrose (tote Rinde)</label>
                         <label><input type="checkbox" name="schaeden" value="Pilzbefall"> Pilzbefall</label>
                         <label><input type="checkbox" name="schaeden" value="Insektenbohrlöcher/-fraßstellen"> Insektenbohrlöcher/-fraßstellen</label>
-                        <label><input type="checkbox" name="schaeden" value="Frostrisse/Sonnenbrand"> Frostrisse/Sonnenbrand</label>
-                        <label><input type="checkbox" name="schaeden" value="abgebrochene Spitze"> abgebrochene Spitze</label>
-                        <label><input type="checkbox" name="schaeden" value="weitere"> weitere</label>
+                        <label><input type="checkbox" name="schaeden" value="Frostschäden/Sonnenbrand"> Frostschäden/Sonnenbrand</label>
+                        <label><input type="checkbox" name="schaeden" value="abgebrochen"> abgebrochen</label>
+                        <label><input type="checkbox" name="schaeden" value="Trockenschäden"> Trockenschäden</label>
+                        <label><input type="checkbox" name="schaeden" value="andere"> andere</label>
                     </div>
-                    <input type="text" id="schaeden_weitere" name="schaeden_weitere" placeholder="Beschreibung weitere Schäden" class="mt-1" autocomplete="off">
+                    <input type="text" id="schaeden_weitere" name="schaeden_weitere" placeholder="Beschreibung bei 'andere'" class="mt-1" autocomplete="off">
                 </div>
 
                 <div class="form-group">
-                    <label for="schaeden_beschreibung">Beschreibung der Schäden und Krankheiten</label>
-                    <textarea id="schaeden_beschreibung" name="schaeden_beschreibung" rows="3" placeholder="z.B. Stamm oder Äste betroffen?"></textarea>
+                    <label for="schaeden_verortung">Verortung der Schäden und Krankheiten</label>
+                    <select id="schaeden_verortung" name="schaeden_verortung">
+                        <option value="">Bitte wählen...</option>
+                        <option value="Stamm">Stamm</option>
+                        <option value="Äste">Äste</option>
+                        <option value="Blätter">Blätter</option>
+                        <option value="Spitze/ Haupttrieb">Spitze/ Haupttrieb</option>
+                        <option value="Veredelungsstelle">Veredelungsstelle</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="ergaenzungen_schaeden">Auffälligkeiten & Ergänzungen</label>
-                    <textarea id="ergaenzungen_schaeden" name="ergaenzungen_schaeden" rows="3" placeholder="z.B. Vogelnest, Sortenschild, Nachpflanzung, untypisches Triebwachstum"></textarea>
+                    <label for="ergaenzungen_schaeden">Ergänzungen/Problembeschreibungen</label>
+                    <textarea id="ergaenzungen_schaeden" name="ergaenzungen_schaeden" rows="3"></textarea>
                 </div>
             </section>
 
@@ -397,6 +429,11 @@
                         <p>Die Fotos kannst du später zusammen mit der exportierten CSV-Datei auf den Server hochladen.</p>
                         <p><em>💡 Tipp: Benenne die Fotos mit der Baum-ID (z.B. "LRO-B-09_1.jpg"), um die Zuordnung zu erleichtern.</em></p>
                     </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="auffaelligkeiten">Auffälligkeiten</label>
+                    <textarea id="auffaelligkeiten" name="auffaelligkeiten" rows="3" placeholder="z.B. Vogelnest, Sortenschild, untypisches Triebwachstum"></textarea>
                 </div>
             </section>
 

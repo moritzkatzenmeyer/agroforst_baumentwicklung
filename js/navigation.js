@@ -136,7 +136,7 @@ function renderDataList(searchTerm = '', sortKey = 'id-asc') {
                         return `
                         <div class="data-item${isDuplicate ? ' duplicate-item' : ''}">
                             <p><strong>Erfasst:</strong> ${formatDate(tree.createdAt)}</p>
-                            <p><strong>Höhe:</strong> ${tree['Höhe in XXX cm']} cm</p>
+                            <p><strong>Höhe:</strong> ${tree['Höhe in XXX cm'] ? `${tree['Höhe in XXX cm']} cm` : '–'}</p>
                             <p><strong>Bearbeitet:</strong> ${formatDate(tree.updatedAt)}</p>
                             <p><strong>Person:</strong> ${tree['Name(n) der durchführenden Person(en)']}</p>
                             ${isDuplicate ? `

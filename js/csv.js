@@ -2,6 +2,7 @@
 import { trees, setTrees } from './state.js';
 import { saveTreesToStorage, updateSavedCount } from './storage.js';
 import { formatDate } from './helpers.js';
+import { migrateTree } from './migration.js';
 import { showDataScreen } from './navigation.js';
 
 export function exportToCSV() {
@@ -16,11 +17,10 @@ export function exportToCSV() {
         'UpdatedDate',
         'x',
         'y',
-        'Jahr',
         'ID',
-        'Person',
+        'Bearbeiter_in',
         'Untersuchte Baumart',
-        'Nachpflanzung',
+        'Allgemeiner Zustand',
         'Ergänzungen (Standort)',
         'Höhe in XXX cm',
         'Ergänzungen (Wuchshöhe)',
@@ -32,9 +32,11 @@ export function exportToCSV() {
         'Neigung',
         'Ästungshöhe in XXX cm',
         'Kronenansatz in XXX cm',
+        'Wuchsform',
+        'weitere - Wuchsform',
         'Ergänzungen (Statik)',
         'Art des Gehölzschutzes',
-        'andere - Art des Gehölzschutzes',
+        'andere - Gehölzschutz',
         'Zustand des Gehölzschutzes',
         'Ist der Stamm geweißelt?',
         'Wie ist der Baum angebunden?',
@@ -46,10 +48,10 @@ export function exportToCSV() {
         'Ergänzungen (Baumscheibe)',
         'Anzahl offener Schnittwunden',
         'Erfassung weiterer Schäden und Krankheiten',
-        'weitere - Erfassung weiterer Schäden und Krankheiten',
-        'Beschreibung der Schäden und Krankheiten',
-        'Auffälligkeiten im Freifeld notieren',
+        'andere - Schäden und Krankheiten',
+        'Verortung der Schäden und Krankheiten',
         'Ergänzungen (Schäden)',
+        'Auffälligkeiten im Freifeld notieren',
         'Feedback zur App?'
     ];
     
@@ -59,11 +61,10 @@ export function exportToCSV() {
         'UpdatedDate': 'updatedAt',
         'x': 'x',
         'y': 'y',
-        'Jahr': 'createdAt',
         'ID': 'ID (z.B. "LRO-B-9")',
-        'Person': 'Name(n) der durchführenden Person(en)',
+        'Bearbeiter_in': 'Name(n) der durchführenden Person(en)',
         'Untersuchte Baumart': 'Untersuchte Baumart',
-        'Nachpflanzung': 'Nachpflanzung',
+        'Allgemeiner Zustand': 'Allgemeiner Zustand',
         'Ergänzungen (Standort)': 'Ergänzungen (Standort)',
         'Höhe in XXX cm': 'Höhe in XXX cm',
         'Ergänzungen (Wuchshöhe)': 'Ergänzungen (Wuchshöhe)',
@@ -75,9 +76,11 @@ export function exportToCSV() {
         'Neigung': 'Neigung',
         'Ästungshöhe in XXX cm': 'Ästungshöhe in XXX cm',
         'Kronenansatz in XXX cm': 'Auf welcher Höhe befindet sich der erste Ast mit mehr als 3 cm Durchmesser? in XXX cm',
+        'Wuchsform': 'Wuchsform',
+        'weitere - Wuchsform': 'weitere - Wuchsform',
         'Ergänzungen (Statik)': 'Ergänzungen (Statik)',
         'Art des Gehölzschutzes': 'Art des Gehölzschutzes',
-        'andere - Art des Gehölzschutzes': 'andere - Art des Gehölzschutzes',
+        'andere - Gehölzschutz': 'andere - Art des Gehölzschutzes',
         'Zustand des Gehölzschutzes': 'Zustand des Gehölzschutzes',
         'Ist der Stamm geweißelt?': 'Ist der Stamm geweißelt?',
         'Wie ist der Baum angebunden?': 'Wie ist der Baum angebunden?',
@@ -89,8 +92,8 @@ export function exportToCSV() {
         'Ergänzungen (Baumscheibe)': 'Ergänzungen (Baumscheibe)',
         'Anzahl offener Schnittwunden': 'Anzahl offener Schnittwunden',
         'Erfassung weiterer Schäden und Krankheiten': 'Erfassung weiterer Schäden und Krankheiten',
-        'weitere - Erfassung weiterer Schäden und Krankheiten': 'weitere - Erfassung weiterer Schäden und Krankheiten',
-        'Beschreibung der Schäden und Krankheiten': 'Beschreibung der Schäden und Krankheiten',
+        'andere - Schäden und Krankheiten': 'weitere - Erfassung weiterer Schäden und Krankheiten',
+        'Verortung der Schäden und Krankheiten': 'Verortung der Schäden und Krankheiten',
         'Auffälligkeiten im Freifeld notieren': 'Auffälligkeiten im Freifeld notieren',
         'Ergänzungen (Schäden)': 'Ergänzungen (Schäden)',
         'Feedback zur App?': 'Feedback zur App?'
@@ -105,15 +108,11 @@ export function exportToCSV() {
             let value = '';
             const internalField = fieldMapping[header];
             
-            // Spezielle Behandlung für Datum und Jahr
+            // Spezielle Behandlung für Datum
             if (header === 'CreationDate') {
                 value = formatDate(tree.createdAt);
             } else if (header === 'UpdatedDate') {
                 value = formatDate(tree.updatedAt);
-            } else if (header === 'Jahr') {
-                // Jahr aus createdAt extrahieren
-                const date = new Date(tree.createdAt);
-                value = date.getFullYear().toString();
             } else {
                 value = tree[internalField] || '';
             }
@@ -266,9 +265,9 @@ function parseCSV(csvContent) {
         'CreationDate': 'createdAt',
         'UpdatedDate': 'updatedAt',
         'ID': 'ID (z.B. "LRO-B-9")',
-        'Person': 'Name(n) der durchführenden Person(en)',
+        'Bearbeiter_in': 'Name(n) der durchführenden Person(en)',
         'Untersuchte Baumart': 'Untersuchte Baumart',
-        'Nachpflanzung': 'Nachpflanzung',
+        'Allgemeiner Zustand': 'Allgemeiner Zustand',
         'Ergänzungen (Standort)': 'Ergänzungen (Standort)',
         'Höhe in XXX cm': 'Höhe in XXX cm',
         'Ergänzungen (Wuchshöhe)': 'Ergänzungen (Wuchshöhe)',
@@ -280,9 +279,11 @@ function parseCSV(csvContent) {
         'Neigung': 'Neigung',
         'Ästungshöhe in XXX cm': 'Ästungshöhe in XXX cm',
         'Kronenansatz in XXX cm': 'Auf welcher Höhe befindet sich der erste Ast mit mehr als 3 cm Durchmesser? in XXX cm',
+        'Wuchsform': 'Wuchsform',
+        'weitere - Wuchsform': 'weitere - Wuchsform',
         'Ergänzungen (Statik)': 'Ergänzungen (Statik)',
         'Art des Gehölzschutzes': 'Art des Gehölzschutzes',
-        'andere - Art des Gehölzschutzes': 'andere - Art des Gehölzschutzes',
+        'andere - Gehölzschutz': 'andere - Art des Gehölzschutzes',
         'Zustand des Gehölzschutzes': 'Zustand des Gehölzschutzes',
         'Ist der Stamm geweißelt?': 'Ist der Stamm geweißelt?',
         'Wie ist der Baum angebunden?': 'Wie ist der Baum angebunden?',
@@ -294,8 +295,8 @@ function parseCSV(csvContent) {
         'Ergänzungen (Baumscheibe)': 'Ergänzungen (Baumscheibe)',
         'Anzahl offener Schnittwunden': 'Anzahl offener Schnittwunden',
         'Erfassung weiterer Schäden und Krankheiten': 'Erfassung weiterer Schäden und Krankheiten',
-        'weitere - Erfassung weiterer Schäden und Krankheiten': 'weitere - Erfassung weiterer Schäden und Krankheiten',
-        'Beschreibung der Schäden und Krankheiten': 'Beschreibung der Schäden und Krankheiten',
+        'andere - Schäden und Krankheiten': 'weitere - Erfassung weiterer Schäden und Krankheiten',
+        'Verortung der Schäden und Krankheiten': 'Verortung der Schäden und Krankheiten',
         'Auffälligkeiten im Freifeld notieren': 'Auffälligkeiten im Freifeld notieren',
         'Ergänzungen (Schäden)': 'Ergänzungen (Schäden)',
         'Feedback zur App?': 'Feedback zur App?',
@@ -305,6 +306,12 @@ function parseCSV(csvContent) {
         // Alte Header-Namen (Rückwärtskompatibilität)
         'Erstellt am': 'createdAt',
         'Zuletzt bearbeitet': 'updatedAt',
+        'Person': 'Name(n) der durchführenden Person(en)',
+        'andere - Art des Gehölzschutzes': 'andere - Art des Gehölzschutzes',
+        'weitere - Erfassung weiterer Schäden und Krankheiten': 'weitere - Erfassung weiterer Schäden und Krankheiten',
+        // Von migrateTree() ins aktuelle Schema überführt
+        'Nachpflanzung': 'Nachpflanzung',
+        'Beschreibung der Schäden und Krankheiten': 'Beschreibung der Schäden und Krankheiten',
     };
 
     // Parse rows
@@ -348,7 +355,7 @@ function parseCSV(csvContent) {
         
         // Nur hinzufügen wenn Baum-ID vorhanden
         if (baumId && baumId.trim()) {
-            parsedTrees.push(tree);
+            parsedTrees.push(migrateTree(tree));
         }
     }
     

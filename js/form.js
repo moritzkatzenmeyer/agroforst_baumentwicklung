@@ -88,7 +88,7 @@ export function saveTree(action) {
     tree['ID (z.B. "LRO-B-9")'] = formData.get('baumId');
     tree['Name(n) der durchführenden Person(en)'] = formData.get('name');
     tree['Untersuchte Baumart'] = formData.get('baumart');
-    tree['Nachpflanzung'] = formData.get('nachpflanzung') || 'Nein';
+    tree['Allgemeiner Zustand'] = formData.get('allgemeiner_zustand') || '';
     tree['Höhe in XXX cm'] = formData.get('hoehe');
     tree['Umfang in XXX mm (Standard)'] = formData.get('umfang') || '';
     tree['Durchmesser in XXX mm (falls Umfang nicht möglich)'] = formData.get('durchmesser') || '';
@@ -98,6 +98,10 @@ export function saveTree(action) {
     tree['Auf welcher Höhe befindet sich der erste Ast mit mehr als 3 cm Durchmesser? in XXX cm'] = formData.get('kronenansatz') || '';
     tree['Anzahl offener Schnittwunden'] = formData.get('schnittwunden') || '0';
     
+    // Checkboxen - Wuchsform
+    tree['Wuchsform'] = formData.getAll('wuchsform').join(',');
+    tree['weitere - Wuchsform'] = formData.get('wuchsform_weitere') || '';
+    
     // Checkboxen - Gehölzschutz
     const schutzTypes = Array.from(formData.getAll('schutz'));
     tree['Art des Gehölzschutzes'] = schutzTypes.join(',');
@@ -105,9 +109,8 @@ export function saveTree(action) {
     tree['Zustand des Gehölzschutzes'] = formData.get('schutz_zustand') || '';
     tree['Ist der Stamm geweißelt?'] = formData.get('stamm_geweisselt') || '';
     
-    // Checkboxen - Anbindung
-    const anbindung = Array.from(formData.getAll('anbindung'));
-    tree['Wie ist der Baum angebunden?'] = anbindung.join(',');
+    // Anbindung
+    tree['Wie ist der Baum angebunden?'] = formData.get('anbindung') || '';
     
     // Checkboxen - Management
     const management = Array.from(formData.getAll('management'));
@@ -123,7 +126,7 @@ export function saveTree(action) {
     const schaeden = Array.from(formData.getAll('schaeden'));
     tree['Erfassung weiterer Schäden und Krankheiten'] = schaeden.join(',');
     tree['weitere - Erfassung weiterer Schäden und Krankheiten'] = formData.get('schaeden_weitere') || '';
-    tree['Beschreibung der Schäden und Krankheiten'] = formData.get('schaeden_beschreibung') || '';
+    tree['Verortung der Schäden und Krankheiten'] = formData.get('schaeden_verortung') || '';
     
     // Ergänzungen
     tree['Ergänzungen (Standort)'] = formData.get('ergaenzungen_standort') || '';
@@ -134,6 +137,7 @@ export function saveTree(action) {
     tree['Ergänzungen (Gehölzschutz)'] = formData.get('ergaenzungen_gehoelzschutz') || '';
     tree['Ergänzungen (Baumscheibe)'] = formData.get('ergaenzungen_baumscheibe') || '';
     tree['Ergänzungen (Schäden)'] = formData.get('ergaenzungen_schaeden') || '';
+    tree['Auffälligkeiten im Freifeld notieren'] = formData.get('auffaelligkeiten') || '';
     
     // Speichern
     if (editingTreeIndex !== null) {
@@ -209,11 +213,12 @@ export function resetForm() {
     const savedSchutz = Array.from(document.querySelectorAll('input[name="schutz"]:checked')).map(cb => cb.value);
     const savedSchutzZustand = document.getElementById('schutz_zustand')?.value || '';
     const savedStammGeweisselt = document.getElementById('stamm_geweisselt')?.value || '';
-    const savedAnbindung = Array.from(document.querySelectorAll('input[name="anbindung"]:checked')).map(cb => cb.value);
+    const savedAnbindung = document.getElementById('anbindung')?.value || '';
     const savedManagement = Array.from(document.querySelectorAll('input[name="management"]:checked')).map(cb => cb.value);
     const savedBaumscheibeZustand = Array.from(document.querySelectorAll('input[name="baumscheibe_zustand"]:checked')).map(cb => cb.value);
 
     document.getElementById('treeForm').reset();
+    updateRequiredFields();
     document.getElementById('locationDisplay').classList.remove('active');
     
     // Vorauswahl-Felder wiederherstellen
@@ -224,9 +229,7 @@ export function resetForm() {
     });
     if (savedSchutzZustand) document.getElementById('schutz_zustand').value = savedSchutzZustand;
     if (savedStammGeweisselt) document.getElementById('stamm_geweisselt').value = savedStammGeweisselt;
-    document.querySelectorAll('input[name="anbindung"]').forEach(cb => {
-        cb.checked = savedAnbindung.includes(cb.value);
-    });
+    setSelectValue('anbindung', savedAnbindung, false);
     document.querySelectorAll('input[name="management"]').forEach(cb => {
         cb.checked = savedManagement.includes(cb.value);
     });
@@ -298,14 +301,45 @@ export function nextTreeInNextRow(index) {
     }
 }
 
+// Fehlt der Baum, lassen sich Höhe und Neigung nicht erfassen und sind keine Pflichtfelder.
+export function updateRequiredFields() {
+    const required = document.getElementById('allgemeiner_zustand').value !== 'fehlt';
+    ['hoehe', 'neigung'].forEach(id => {
+        document.getElementById(id).required = required;
+        document.querySelector(`label[for="${id}"] .required-mark`).hidden = !required;
+    });
+}
+
+function setCheckboxes(name, joinedValues) {
+    const values = (joinedValues || '').split(',');
+    document.querySelectorAll(`input[name="${name}"]`).forEach(cb => {
+        cb.checked = values.includes(cb.value);
+    });
+}
+
+// Werte, die nicht (mehr) zur Auswahl stehen (z.B. mehrere Anbindungen aus der früheren
+// Mehrfachauswahl), werden mit keepUnknown als Zusatzoption angezeigt statt verworfen.
+function setSelectValue(id, value, keepUnknown = true) {
+    const select = document.getElementById(id);
+    select.querySelectorAll('option[data-unknown]').forEach(option => option.remove());
+    const isKnown = Array.from(select.options).some(option => option.value === value);
+    if (value && !isKnown && keepUnknown) {
+        const option = new Option(value, value);
+        option.dataset.unknown = 'true';
+        select.add(option);
+    }
+    select.value = isKnown || keepUnknown ? value || '' : '';
+}
+
 function loadTreeToForm(tree, loadMeasurements = true) {
     // Basis-Felder
     document.getElementById('name').value = tree['Name(n) der durchführenden Person(en)'] || '';
     document.getElementById('baumart').value = tree['Untersuchte Baumart'] || '';
-    document.getElementById('nachpflanzung').value = tree['Nachpflanzung'] || 'Nein';
     document.getElementById('baumId').value = tree['ID (z.B. "LRO-B-9")'] || '';
     
     // Messungen nur laden wenn gewünscht (beim Bearbeiten, nicht beim nächsten Baum)
+    setSelectValue('allgemeiner_zustand', loadMeasurements ? tree['Allgemeiner Zustand'] : '');
+    updateRequiredFields();
     if (loadMeasurements) {
         document.getElementById('hoehe').value = tree['Höhe in XXX cm'] || '';
         document.getElementById('umfang').value = tree['Umfang in XXX mm (Standard)'] || '';
@@ -336,38 +370,23 @@ function loadTreeToForm(tree, loadMeasurements = true) {
     }
     
     // Gehölzschutz
-    if (tree['Art des Gehölzschutzes']) {
-        const schutzTypes = tree['Art des Gehölzschutzes'].split(',').filter(v => v);
-        document.querySelectorAll('input[name="schutz"]').forEach(cb => {
-            cb.checked = schutzTypes.includes(cb.value);
-        });
-    }
+    setCheckboxes('schutz', tree['Art des Gehölzschutzes']);
     document.getElementById('schutz_zustand').value = tree['Zustand des Gehölzschutzes'] || '';
     document.getElementById('stamm_geweisselt').value = tree['Ist der Stamm geweißelt?'] || '';
     
     // Anbindung
-    if (tree['Wie ist der Baum angebunden?']) {
-        const anbindung = tree['Wie ist der Baum angebunden?'].split(',').filter(v => v);
-        document.querySelectorAll('input[name="anbindung"]').forEach(cb => {
-            cb.checked = anbindung.includes(cb.value);
-        });
-    }
+    setSelectValue('anbindung', tree['Wie ist der Baum angebunden?'], loadMeasurements);
     
     // Management
-    if (tree['Art des Managements']) {
-        const management = tree['Art des Managements'].split(',').filter(v => v);
-        document.querySelectorAll('input[name="management"]').forEach(cb => {
-            cb.checked = management.includes(cb.value);
-        });
-    }
+    setCheckboxes('management', tree['Art des Managements']);
     
     // Baumscheibe
-    if (tree['Zustand der Baumscheibe']) {
-        const baumscheibeZustand = tree['Zustand der Baumscheibe'].split(',').filter(v => v);
-        document.querySelectorAll('input[name="baumscheibe_zustand"]').forEach(cb => {
-            cb.checked = baumscheibeZustand.includes(cb.value);
-        });
-    }
+    setCheckboxes('baumscheibe_zustand', tree['Zustand der Baumscheibe']);
+    
+    // Angaben zum einzelnen Baum nicht in den nächsten Baum übernehmen
+    setCheckboxes('wuchsform', loadMeasurements ? tree['Wuchsform'] : '');
+    setCheckboxes('schaeden', loadMeasurements ? tree['Erfassung weiterer Schäden und Krankheiten'] : '');
+    setSelectValue('schaeden_verortung', loadMeasurements ? tree['Verortung der Schäden und Krankheiten'] : '');
     
     // Textfelder nur beim Bearbeiten (loadMeasurements = true) laden
     if (loadMeasurements) {
@@ -375,15 +394,8 @@ function loadTreeToForm(tree, loadMeasurements = true) {
         document.getElementById('management_andere').value = tree['andere - Art des Managements'] || '';
         document.getElementById('baumscheibe_makel').value = tree['weitere Makel - Zustand der Baumscheibe'] || '';
         
-        // Schäden
-        if (tree['Erfassung weiterer Schäden und Krankheiten']) {
-            const schaeden = tree['Erfassung weiterer Schäden und Krankheiten'].split(',').filter(v => v);
-            document.querySelectorAll('input[name="schaeden"]').forEach(cb => {
-                cb.checked = schaeden.includes(cb.value);
-            });
-        }
+        document.getElementById('wuchsform_weitere').value = tree['weitere - Wuchsform'] || '';
         document.getElementById('schaeden_weitere').value = tree['weitere - Erfassung weiterer Schäden und Krankheiten'] || '';
-        document.getElementById('schaeden_beschreibung').value = tree['Beschreibung der Schäden und Krankheiten'] || '';
         
         // Ergänzungen - mit Rückwärtskompatibilität für alte Feldnamen
         document.getElementById('ergaenzungen_standort').value = tree['Ergänzungen (Standort)'] || tree['Ergänzungen/Problembeschreibungen (S. 2)'] || '';
@@ -393,14 +405,15 @@ function loadTreeToForm(tree, loadMeasurements = true) {
         document.getElementById('ergaenzungen_statik').value = tree['Ergänzungen (Statik)'] || tree['Ergänzungen/Problembeschreibungen (S. 6)'] || '';
         document.getElementById('ergaenzungen_gehoelzschutz').value = tree['Ergänzungen (Gehölzschutz)'] || tree['Ergänzungen/Problembeschreibungen (S. 7)'] || '';
         document.getElementById('ergaenzungen_baumscheibe').value = tree['Ergänzungen (Baumscheibe)'] || tree['Ergänzungen/Problembeschreibungen (S.8)'] || '';
-        document.getElementById('ergaenzungen_schaeden').value = tree['Ergänzungen (Schäden)'] || tree['Ergänzungen/Problembeschreibungen (S.9)'] || tree['Auffälligkeiten im Freifeld notieren'] || '';
+        document.getElementById('ergaenzungen_schaeden').value = tree['Ergänzungen (Schäden)'] || tree['Ergänzungen/Problembeschreibungen (S.9)'] || '';
+        document.getElementById('auffaelligkeiten').value = tree['Auffälligkeiten im Freifeld notieren'] || '';
     } else {
         // Beim nächsten Baum: Textfelder leer lassen
         document.getElementById('schutz_andere').value = '';
         document.getElementById('management_andere').value = '';
         document.getElementById('baumscheibe_makel').value = '';
         document.getElementById('schaeden_weitere').value = '';
-        document.getElementById('schaeden_beschreibung').value = '';
+        document.getElementById('wuchsform_weitere').value = '';
         document.getElementById('ergaenzungen_standort').value = '';
         document.getElementById('ergaenzungen_wuchshoehe').value = '';
         document.getElementById('ergaenzungen_umfang').value = '';
@@ -409,6 +422,7 @@ function loadTreeToForm(tree, loadMeasurements = true) {
         document.getElementById('ergaenzungen_gehoelzschutz').value = '';
         document.getElementById('ergaenzungen_baumscheibe').value = '';
         document.getElementById('ergaenzungen_schaeden').value = '';
+        document.getElementById('auffaelligkeiten').value = '';
     }
 }
 
